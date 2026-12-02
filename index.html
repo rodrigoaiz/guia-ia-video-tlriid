@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Del guion al video · TLRIID</title>
+<meta name="description" content="Guía paso a paso para crear objetos de aprendizaje en video con IA gratuita. Taller para profesores de Lectura, Redacción e Iniciación a la Investigación Documental del CCH.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito+Sans:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Una columna de lectura, como un cuaderno de trabajo: pasos numerados y prompts listos para copiar */
+:root {
+  --bg: #F6F4EE; --surface: #FDFBF6; --line: #E3DED2;
+  --fg: #14213D; --muted: #3D4A63; --accent: #9A5B0E; --accent-soft: #F3E3C7;
+  --code-bg: #14213D; --code-fg: #F6F4EE; --code-key: #E8A33D;
+  --display: 'Domine', Georgia, serif;
+  --body: 'Nunito Sans', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101A30; --surface: #17243F; --line: #2B3B5E;
+    --fg: #F1EEE6; --muted: #C3CCDD; --accent: #E8A33D; --accent-soft: #2E2A22;
+    --code-bg: #0A1222; --code-fg: #F1EEE6; --code-key: #E8A33D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101A30; --surface: #17243F; --line: #2B3B5E;
+  --fg: #F1EEE6; --muted: #C3CCDD; --accent: #E8A33D; --accent-soft: #2E2A22;
+  --code-bg: #0A1222; --code-fg: #F1EEE6; --code-key: #E8A33D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 18px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header { padding-block: 56px 8px; display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1 { font-family: var(--display); font-size: clamp(36px, 7vw, 56px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: clamp(26px, 4.5vw, 34px); line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-size: 20px; margin: 0; }
+p, ul, ol { margin: 0; }
+.lead { font-size: 20px; color: var(--muted); max-width: 62ch; }
+.byline { font-size: 15px; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 18px; }
+section > p, li { max-width: 65ch; }
+ol.steps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 12px; }
+ol.steps li::marker { font-family: var(--display); font-weight: 700; color: var(--accent); }
+ul { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.result { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.result video { width: 100%; height: auto; max-width: 100%; border-radius: 12px; background: #000; }
+.result figcaption { font-size: 15px; color: var(--muted); }
+code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+
+.prompt { position: relative; background: var(--code-bg); color: var(--code-fg); border-radius: 12px; min-width: 0; }
+.prompt pre { margin: 0; padding: 20px 20px 20px; overflow-x: auto; font: 15px/1.6 var(--mono); white-space: pre-wrap; }
+.prompt .k { color: var(--code-key); font-weight: 700; }
+.prompt-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px 0 20px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--code-key); }
+.copy { font: 700 14px var(--body); color: var(--code-bg); background: var(--code-key); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.copy:hover { filter: brightness(1.08); }
+
+.note { background: var(--accent-soft); border-radius: 4px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+.note strong { color: var(--fg); }
+.route { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+.checklist { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.checklist label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.checklist input { width: 20px; height: 20px; margin-top: 4px; accent-color: var(--accent); flex: none; }
+
+footer { border-top: 1px solid var(--line); padding-top: 24px; font-size: 15px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">Taller · Lectura, Redacción e Iniciación a la Investigación Documental · CCH</p>
+  <h1>Del guion al video</h1>
+  <p class="lead">Cómo usar IA gratuita para crear objetos de aprendizaje con video para los temas más difíciles del Taller, en tres escalones.</p>
+  <p class="byline">Rodrigo Aizpuru · 3 de diciembre de 2026</p>
+</header>
+
+<section aria-labelledby="materiales">
+  <h2 id="materiales">Materiales del taller</h2>
+  <ul>
+    <li><a href="https://claude.ai/artifact/2kXTjRTrwgUkzJM9G5mBGs">La presentación completa</a>, para repasar las diapositivas.</li>
+    <li><a href="https://notebooklm.link.google/R68HVPkyl5sf">El cuaderno de Gemini Notebook “Tesis y argumentos en el artículo de opinión”</a>, con el guion como fuente y el video que generó (escalón 2).</li>
+  </ul>
+</section>
+
+<section aria-labelledby="necesitas">
+  <h2 id="necesitas">Lo que necesitas</h2>
+  <ul>
+    <li>Un chat de IA gratuito: <a href="https://gemini.google.com">Gemini</a>, <a href="https://chatgpt.com">ChatGPT</a> o <a href="https://claude.ai">Claude</a>.</li>
+    <li>Una cuenta de Google, para Gemini, Gemini Notebook, Forms y Classroom.</li>
+    <li>Solo para el escalón 3: una computadora (Windows, Mac o Linux) donde puedas instalar programas.</li>
+  </ul>
+  <div class="note">
+    <p><strong>La regla de oro:</strong> la IA hace lo mecánico, pero la revisión del contenido es tuya. Confunde categorías (llama argumento a la tesis), inventa citas y referencias en APA con formato impecable, y lo dice con mucha seguridad. Revisa cada ejemplo y cada etiqueta.</p>
+  </div>
+</section>
+
+<section aria-labelledby="metodo">
+  <h2 id="metodo">Antes de abrir la IA: el método</h2>
+  <p>El video solo es pasivo; lo que lo vuelve estrategia es lo que el alumno hace con él. Cinco pasos, y en cada uno sabes quién manda:</p>
+  <ol class="steps">
+    <li><b>Objetivo</b>: qué debe poder hacer el alumno al final. <i>Tú.</i></li>
+    <li><b>Estrategia</b>: cómo y cuándo se usa el video. <i>Tú + IA.</i></li>
+    <li><b>Guion</b>: texto modelo, escenas, narración y pausas. <i>IA, tú revisas.</i></li>
+    <li><b>Producción</b>: imágenes, animación, voz. <i>IA, tú revisas.</i></li>
+    <li><b>Actividad</b>: preguntas y evaluación. <i>Tú + IA.</i></li>
+  </ol>
+  <p>El error más común es empezar por el paso 4: un video bonito sin objetivo no enseña.</p>
+  <p>Seis estrategias para elegir en el paso 2:</p>
+  <ul>
+    <li><b>Aula invertida</b>: ven el video antes; en clase se analiza y se escribe.</li>
+    <li><b>Preguntas incrustadas</b>: el video se pausa y pregunta.</li>
+    <li><b>Predecir y comprobar</b>: “¿cuál será la tesis?”; pausan, subrayan y luego lo ven.</li>
+    <li><b>Encuentra el error</b>: un análisis con un error a propósito.</li>
+    <li><b>El alumno explica</b>: ellos hacen un video corto de su propio texto.</li>
+    <li><b>Micro-repaso</b>: de 2 a 4 minutos, un solo concepto.</li>
+  </ul>
+  <p>Aprendizajes del Taller donde esto ayuda mucho, porque la estructura no se ve a simple vista: tesis y argumentos, paráfrasis y cita, tipos de narrador, cohesión (conectores y referentes), figuras retóricas e investigación documental.</p>
+</section>
+
+<section aria-labelledby="e1">
+  <span class="route">Escalón 1 · Chat web</span>
+  <h2 id="e1">Diseña la estrategia y el guion</h2>
+  <p>Copia este prompt en el chat y cambia lo que está entre corchetes. Tiene cinco partes: rol, contexto, tarea, formato y límites.</p>
+  <div class="prompt">
+    <div class="prompt-bar"><span>Prompt</span><button class="copy" type="button" id="copy-1" data-target="p1">Copiar</button></div>
+<pre id="p1"><span class="k">[Rol]</span> Actúa como diseñador instruccional de lectura y redacción.
+<span class="k">[Contexto]</span> Doy [TLRIID II] en el CCH (bachillerato UNAM); a mis alumnos les cuesta [distinguir la tesis de los argumentos en un artículo de opinión].
+<span class="k">[Tarea]</span> Diseña una actividad de [predecir y comprobar] con un video de [3] minutos.
+<span class="k">[Formato]</span> Entrégame: 1) el objetivo de aprendizaje en una frase; 2) un párrafo modelo breve, escrito por ti, sobre un tema cercano a los alumnos; 3) el guion por escenas en una tabla: narración | qué se ve en pantalla | duración; 4) tres preguntas para pausar el video, con su respuesta esperada; 5) una actividad corta para después del video, con un párrafo nuevo.
+<span class="k">[Límites]</span> Lenguaje sencillo y español de México. El video se verá en [el proyector del salón / el celular de los alumnos]. No cites autores ni textos reales.</pre>
+  </div>
+  <p>Si la respuesta no te convence, no empieces de cero: pide cambios en la misma conversación. Por ejemplo: “hazlo más corto”, “agrega un contraargumento” o “el párrafo es muy difícil para segundo semestre”.</p>
+  <div class="note">
+    <p><strong>Lo que encontramos en el ensayo:</strong> el párrafo modelo de Gemini escondía un contraargumento (“Aunque muchos estudiantes aseguran…”) que el guion etiquetó entero como argumento, y se apoyaba en “diversos estudios educativos muestran…” sin fuente. Nada grave, pero solo lo ve quien sabe de argumentación.</p>
+  </div>
+</section>
+
+<section aria-labelledby="e2">
+  <span class="route">Escalón 2 · Sin código</span>
+  <h2 id="e2">Convierte el guion en video con Gemini Notebook</h2>
+  <p>Gemini Notebook (antes NotebookLM) arma un video narrado a partir de tus fuentes.</p>
+  <ol class="steps">
+    <li>Entra a <a href="https://notebook.google.com">notebook.google.com</a> y crea un cuaderno.</li>
+    <li>En <b>Agregar fuentes</b> elige <b>Texto copiado</b> y pega el guion. También sirven el texto modelo, tus apuntes o un PDF.</li>
+    <li>En el panel <b>Studio</b> haz clic en <b>Resumen en video</b>: se abre la ventana para personalizarlo.</li>
+    <li>Elige el formato: <b>Corto</b> sale vertical (para celular) y <b>Explicación</b> es horizontal y más completo (para proyector). Idioma: español (Latinoamérica).</li>
+    <li>En el tema personalizado escribe, por ejemplo: <i>Explica a alumnos de bachillerato cómo distinguir la tesis de los argumentos en un artículo de opinión, con pausas para que subrayen antes de ver la respuesta.</i></li>
+    <li>Pulsa <b>Generar ahora</b>, espera, revísalo completo con audio y descárgalo desde el menú ⋮.</li>
+  </ol>
+  <div class="note">
+    <p><strong>Tarda.</strong> Puede ir de unos minutos a más de media hora. Genéralo con tiempo. Puedes ver el resultado del ensayo en <a href="https://notebooklm.link.google/R68HVPkyl5sf">el cuaderno del taller</a>.</p>
+    <p><strong>Puede alargarse.</strong> Pedimos un guion de 3 minutos y en formato Explicación salió de casi 6. Si lo quieres corto, dilo en el tema personalizado (“máximo 3 minutos”) o recórtalo después con Clipchamp.</p>
+  </div>
+</section>
+
+<section aria-labelledby="e3">
+  <span class="route">Escalón 3 · Un agente gratuito</span>
+  <h2 id="e3">Anima el texto con OpenCode y HyperFrames</h2>
+  <p><b>HyperFrames</b> es una herramienta gratuita que convierte una página web animada en un video MP4. Trae <b>skills</b>: instructivos que le enseñan a la IA a usarla. Tú no escribes código; se lo pides en español.</p>
+  <p>Un <b>agente</b> como OpenCode no solo escribe: también ejecuta, lee los errores y los corrige sin que copies y pegues.</p>
+  <ol class="steps">
+    <li>Descarga la app gratuita desde <a href="https://opencode.ai">opencode.ai</a>.</li>
+    <li>Crea una carpeta vacía para tus videos y ábrela en OpenCode.</li>
+    <li>Elige un modelo cuyo nombre diga <b>free</b>.</li>
+    <li>Una sola vez, pídele que instale las skills de HyperFrames. Necesita Node.js; si no lo tienes, el agente te dice cómo instalarlo.</li>
+  </ol>
+  <div class="prompt">
+    <div class="prompt-bar"><span>Instalar las skills (una vez)</span><button class="copy" type="button" id="copy-5" data-target="p5">Copiar</button></div>
+<pre id="p5">Instala las skills de HyperFrames en esta carpeta con: npx skills add heygen-com/hyperframes</pre>
+  </div>
+  <ol class="steps" start="5">
+    <li>Pídele el video, con tu propio párrafo:</li>
+  </ol>
+  <div class="prompt">
+    <div class="prompt-bar"><span>Prompt para el agente</span><button class="copy" type="button" id="copy-2" data-target="p2">Copiar</button></div>
+<pre id="p2">Soy profesor de Taller de Lectura y Redacción en bachillerato. Usa la skill de HyperFrames para hacerme un video corto (unos 40 segundos, horizontal) que enseñe a distinguir la tesis, los argumentos y la conclusión en un artículo de opinión. Usa este párrafo de ejemplo:
+
+"Las escuelas deberían enseñar a usar el celular, no prohibirlo. Primero, el celular ya es la principal fuente de información de los jóvenes. Además, prohibirlo no les enseña a distinguir una noticia falsa de una verdadera. Por lo tanto, la escuela debe convertirlo en una herramienta de aprendizaje."
+
+Que el párrafo aparezca y luego se ilumine cada parte con un color distinto y su etiqueta. Textos en español, letra grande para proyector. Hazlo, renderízalo a MP4 y si hay errores corrígelos tú. Al final dime dónde quedó el video.</pre>
+  </div>
+  <div class="note">
+    <p><strong>Ten paciencia y mira el video completo.</strong> En nuestro ensayo el modelo gratuito tardó unos 11 minutos: lee la skill, hace el video y revisa él mismo el contraste y que nada se encime. Entregó un MP4 de 40 segundos muy bien hecho… con un error de contenido: al Argumento 2 lo explicó como “un ejemplo concreto”, y no es un ejemplo sino una razón.</p>
+  </div>
+  <p>Cuando encuentres un error, díselo en la misma conversación: dónde está, por qué está mal y cómo lo quieres. Así se lo pedimos, y lo corrigió en menos de un minuto:</p>
+  <div class="prompt">
+    <div class="prompt-bar"><span>Prompt de corrección</span><button class="copy" type="button" id="copy-4" data-target="p4">Copiar</button></div>
+<pre id="p4">Revisé el video y tiene un error de contenido: cuando se ilumina el Argumento 2, abajo dice "Otra razón: un ejemplo concreto", pero esa oración no es un ejemplo: es una razón que dice qué pasa si se prohíbe el celular. Cámbialo por "Otra razón: qué se pierde al prohibirlo". Corrígelo y vuelve a renderizar en un archivo nuevo.</pre>
+  </div>
+  <figure class="result">
+    <video src="opencode-corregido.mp4" controls muted playsinline preload="metadata" width="1920" height="1080" aria-label="Video animado: el párrafo sobre el celular en la escuela, con la tesis, los dos argumentos y la conclusión iluminados en colores distintos y con su etiqueta"></video>
+    <figcaption>El video corregido que hizo el agente gratuito (40 segundos).</figcaption>
+  </figure>
+  <div class="note">
+    <p><strong>Si se atora</strong> dos o tres veces en el mismo error, es momento de probar un modelo más capaz.</p>
+    <p>Los modelos gratuitos cambian cada cierto tiempo y algunos pueden usar lo que escribes para entrenarse. No pongas textos ni datos de alumnos.</p>
+  </div>
+</section>
+
+<section aria-labelledby="objeto">
+  <h2 id="objeto">Del video al objeto de aprendizaje</h2>
+  <p>En Google Classroom crea un <b>tema</b> (por ejemplo “Tesis y argumentos”) y dentro tres piezas:</p>
+  <ol class="steps">
+    <li><b>Antes:</b> una tarea con Google Forms: “Subraya (o copia) la tesis de este párrafo”. Es su predicción.</li>
+    <li><b>Durante:</b> un material con el video. Para que las preguntas aparezcan dentro del video, usa <a href="https://edpuzzle.com">Edpuzzle</a> (plan básico gratis). Si subes el video a YouTube como “no listado”, puedes insertarlo en Classroom, Moodle o Edpuzzle.</li>
+    <li><b>Después:</b> un artículo nuevo para analizar solos, con la respuesta modelo al final.</li>
+  </ol>
+  <p>Las preguntas y el artículo nuevo se los puedes pedir a la IA en la misma conversación del guion. Para editar, unir clips o poner subtítulos: Clipchamp o CapCut.</p>
+</section>
+
+<section aria-labelledby="crecer">
+  <h2 id="crecer">Hacia dónde crecer: una escalera, no un salto</h2>
+  <ol class="steps">
+    <li><b>Chat web gratis</b> (Gemini, ChatGPT, Claude): conversas, copias y pegas. Para empezar hoy.</li>
+    <li><b>Agente gratis</b> (OpenCode con modelos <i>free</i> y skills): hace el video solo. Para producir.</li>
+    <li><b>Agente de pago</b> (Claude Code o Codex de ChatGPT): más calidad y menos errores. Cuando ya lo usas a diario.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="revision">
+  <h2 id="revision">Lista de revisión antes de publicar</h2>
+  <ul class="checklist">
+    <li><label><input type="checkbox" id="c1">Revisé cada ejemplo, cada etiqueta y la ortografía.</label></li>
+    <li><label><input type="checkbox" id="c2">Una sola idea, de 3 a 6 minutos.</label></li>
+    <li><label><input type="checkbox" id="c3">Hay pausas donde el alumno lee y predice.</label></li>
+    <li><label><input type="checkbox" id="c4">Tiene una actividad antes, durante o después.</label></li>
+    <li><label><input type="checkbox" id="c5">El formato corresponde a dónde se verá (proyector o celular).</label></li>
+    <li><label><input type="checkbox" id="c6">Subtítulos, letra grande y buen contraste.</label></li>
+    <li><label><input type="checkbox" id="c7">No subí textos ni datos de mis alumnos a ninguna IA.</label></li>
+    <li><label><input type="checkbox" id="c8">Las citas y los autores son reales; declaro que usé IA.</label></li>
+  </ul>
+</section>
+
+<section aria-labelledby="reto">
+  <h2 id="reto">Tu reto para esta semana</h2>
+  <ol class="steps">
+    <li>Elige el aprendizaje que más les cuesta a tus alumnos: donde la estructura no se ve a simple vista.</li>
+    <li>Usa el prompt de cinco partes para la estrategia, el texto modelo y las preguntas.</li>
+    <li>Produce el video por el escalón 2 o el 3, súbelo a Classroom con su actividad y anota qué preguntaron.</li>
+  </ol>
+  <p>Ideas: tipos de narrador, paráfrasis frente a copia, conectores, figuras retóricas, cómo hacer una ficha de trabajo. Compártelo con el área: lo valioso no es que salga perfecto, sino probar el ciclo completo una vez.</p>
+</section>
+
+<footer>
+  <p>Rodrigo Aizpuru · <span>rodrigoaiz@gmail.com</span></p>
+  <p>Taller para profesores de TLRIID, CCH · UNAM</p>
+</footer>
+
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var pre = document.getElementById(btn.dataset.target);
+    var text = pre.innerText;
+    function done() { btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = 'Copiar'; }, 1600); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Selecciónalo y copia';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  });
+});
+</script>
+</body>
+</html>
